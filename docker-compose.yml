@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:15
+    container_name: filmbot-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: filmbot
+      POSTGRES_DB: filmbot
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: filmbot-qdrant
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrantdata:/qdrant/storage
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: filmbot-backend
+    environment:
+      TMDB_TOKEN: ${TMDB_TOKEN}
+      DATABASE_URL: postgresql+psycopg2://postgres:filmbot@postgres:5432/filmbot
+      QDRANT_URL: http://qdrant:6333
+      TMDB_IMAGE_BASE: https://image.tmdb.org/t/p/w500
+      TMDB_PROFILE_BASE: https://image.tmdb.org/t/p/w185
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+      - qdrant
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: http://localhost:8000/api
+    container_name: filmbot-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  qdrantdata:
