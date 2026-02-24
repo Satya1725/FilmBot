@@ -1,0 +1,125 @@
+.chat-input {
+  display: flex;
+  gap: 10px;
+}
+
+.chat-input input {
+  flex: 1;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(10,10,18,0.9);
+  padding: 12px;
+  border-radius: 12px;
+  color: white;
+}
+
+.chat-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.answer {
+  color: rgba(255,255,255,0.90);
+  line-height: 1.5;
+}
+
+.table-title {
+  font-weight: 900;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.table-wrap {
+  overflow: auto;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.10);
+}
+
+.film-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.film-table th, .film-table td {
+  text-align: left;
+  padding: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.film-table th {
+  color: rgba(255,255,255,0.75);
+  background: rgba(255,255,255,0.04);
+}
+
+.top-row {
+  background: rgba(212,175,55,0.16);
+}
+
+.hint {
+  margin-top: 12px;
+  color: rgba(255,255,255,0.75);
+}
+
+.error-box {
+  background: rgba(255, 60, 60, 0.15);
+  border: 1px solid rgba(255, 60, 60, 0.35);
+  padding: 12px;
+  border-radius: 12px;
+  white-space: pre-line; /* keeps new lines from backend */
+}
+
+.chat-cards { display: grid; gap: 14px; }
+
+.chat-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.10);
+  text-decoration: none;
+  color: white;
+}
+
+.chat-card:hover { border-color: rgba(212,175,55,0.35); }
+
+.chat-card-poster img,
+.chat-card-poster .poster-fallback {
+  width: 120px;
+  height: 180px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1px solid rgba(255,255,255,0.10);
+  background: rgba(255,255,255,0.08);
+  display: grid;
+  place-items: center;
+  color: rgba(255,255,255,0.6);
+}
+
+.chat-card-info { flex: 1; }
+
+.chat-card-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+
+.chat-card-overview { margin-top: 8px; color: rgba(255,255,255,0.85); line-height: 1.5; }
+
+.trailer-link { margin-top: 10px; font-weight: 800; color: rgba(255,255,255,0.85); }
+
+.gold { color: #d4af37; }
+.sources { margin-top: 12px; }
+.sources-list { margin-top: 6px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+.suggest-box { padding:12px; }
+.suggest-list { display:flex; gap:8px; flex-wrap:wrap; }
+.chip { padding:6px 12px; border-radius:12px; background:#222; cursor:pointer; }
+
+/* .autocomplete {
+ position:absolute;
+ background:#111;
+ border:1px solid #333;
+ width:100%;
+ z-index:10;
+}
+.autocomplete div { padding:8px; cursor:pointer; }
+.autocomplete div:hover { background:#222; } */
