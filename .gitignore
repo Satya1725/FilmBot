@@ -1,0 +1,21 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+
+# Database
+*.db
+
+# Docker
+.env.docker
+
+# Node (if any)
+node_modules/
+
+# OS
+.DS_Store
