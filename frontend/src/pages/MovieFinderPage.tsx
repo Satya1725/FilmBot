@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { postJSON } from "../api/client";
 import "../styles/movieFinder.css";
+import Breadcrumb from "../components/Breadcrumb";
 
 type Match = {
   tmdb_id: number;
@@ -43,6 +44,7 @@ export default function MovieFinderPage() {
 
   return (
     <div className="page">
+      <Breadcrumb items={[{ label: "Home" }]} /> 
       <div className="page-header">
         <h1>Find a Movie</h1>
         <p>Enter Genre + Character + Theme to discover the closest matching movies.</p>

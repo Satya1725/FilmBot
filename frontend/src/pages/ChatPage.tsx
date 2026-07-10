@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { postJSON } from "../api/client";
 import "../styles/chat.css";
+import Breadcrumb from "../components/Breadcrumb";
+import Loader from "../components/Loader";
 
 type TableResp = {
   type: "table";
@@ -81,6 +83,12 @@ export default function ChatPage() {
 
   return (
     <div className="page chat-page">
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "ChatBot", href: "/chat" },
+        ]}
+      />
       <div className="page-header">
         <h1>Movie Chat</h1>
         <p>
@@ -101,126 +109,125 @@ export default function ChatPage() {
         </button>
       </div>
 
-      {err && <div className="error">{err}</div>}
+      <div className="chat-response-area">
+        {loading && <Loader label="Thinking..." />}
 
-      {resp && (
-        <div className="chat-box">
-          {resp.type === "text" && <div className="answer">{resp.answer}</div>}
+        {!loading && err && <div className="error">{err}</div>}
 
-          {resp.type === "error" && (
-            <div className="answer error-box">{resp.answer}</div>
-          )}
+        {!loading && resp && (
+          <div className="chat-box">
+            {resp.type === "text" && <div className="answer">{resp.answer}</div>}
 
-          {resp.type === "table_movies" && (
-            <>
-              <div className="table-title">{resp.title}</div>
-              <div className="table-wrap">
-                <table className="film-table">
-                  <thead>
-                    <tr>
-                      <th>Movie</th>
-                      <th>Year</th>
-                      <th>Rating</th>
-                      <th>Votes</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {resp.rows.map((r) => (
-                      <tr key={r.tmdb_id}>
-                        <td>
-                          <a href={`/movie/${r.tmdb_id}`} style={{ color: "inherit", textDecoration: "underline" }}>
-                            {r.movie}
-                          </a>
-                        </td>
-                        <td>{r.year}</td>
-                        <td>{r.rating.toFixed(1)}</td>
-                        <td>{r.votes.toLocaleString()}</td>
+            {resp.type === "error" && (
+              <div className="answer error-box">{resp.answer}</div>
+            )}
+
+            {resp.type === "table_movies" && (
+              <>
+                <div className="table-title">{resp.title}</div>
+                <div className="table-wrap">
+                  <table className="film-table">
+                    <thead>
+                      <tr>
+                        <th>Movie</th>
+                        <th>Year</th>
+                        <th>Rating</th>
+                        <th>Votes</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </>
-          )}
-
-
-          {resp.type === "table" && (
-            <>
-              <div className="table-title">{resp.title}</div>
-              <div className="table-wrap">
-                <table className="film-table">
-                  <thead>
-                    <tr>
-                      <th>Movie</th>
-                      <th>Collection</th>
-                      <th>Currency</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {resp.rows.map((r) => {
-                      const isTop = r.movie === resp.highest_grosser.movie;
-                      return (
-                        <tr key={r.movie} className={isTop ? "top-row" : ""}>
+                    </thead>
+                    <tbody>
+                      {resp.rows.map((r) => (
+                        <tr key={r.tmdb_id}>
                           <td>
-                            {r.movie} {isTop ? "🏆" : ""}
+                            <a href={`/movie/${r.tmdb_id}`} style={{ color: "inherit", textDecoration: "underline" }}>
+                              {r.movie}
+                            </a>
                           </td>
-                          <td>{r.gross.toLocaleString()}</td>
-                          <td>{r.currency}</td>
+                          <td>{r.year}</td>
+                          <td>{r.rating.toFixed(1)}</td>
+                          <td>{r.votes.toLocaleString()}</td>
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
 
-              <div className="hint">
-                Highest grosser: <b>{resp.highest_grosser.movie}</b> —{" "}
-                {resp.highest_grosser.gross.toLocaleString()}{" "}
-                {resp.highest_grosser.currency}
-              </div>
-            </>
-          )}
-          {resp.type === "cards" && (
-            <>
-              {resp.title && <div className="table-title">{resp.title}</div>}
-              <div className="chat-cards">
-                {resp.cards.map((c) => (
-                  <a key={c.tmdb_id} className="chat-card" href={`/movie/${c.tmdb_id}`}>
-                    <div className="chat-card-poster">
-                      {c.poster_url ? <img src={c.poster_url} alt={c.title} /> : <div className="poster-fallback">No Poster</div>}
-                    </div>
 
-                    <div className="chat-card-info">
-                      <div className="chat-card-title">
-                        {c.title} <span className="muted">({c.year})</span>
+            {resp.type === "table" && (
+              <>
+                <div className="table-title">{resp.title}</div>
+                <div className="table-wrap">
+                  <table className="film-table">
+                    <thead>
+                      <tr>
+                        <th>Movie</th>
+                        <th>Collection</th>
+                        <th>Currency</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {resp.rows.map((r) => {
+                        const isTop = r.movie === resp.highest_grosser.movie;
+                        return (
+                          <tr key={r.movie} className={isTop ? "top-row" : ""}>
+                            <td>
+                              {r.movie} {isTop ? "🏆" : ""}
+                            </td>
+                            <td>{r.gross.toLocaleString()}</td>
+                            <td>{r.currency}</td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div className="hint">
+                  Highest grosser: <b>{resp.highest_grosser.movie}</b> —{" "}
+                  {resp.highest_grosser.gross.toLocaleString()}{" "}
+                  {resp.highest_grosser.currency}
+                </div>
+              </>
+            )}
+            {resp.type === "cards" && (
+              <>
+                {resp.title && <div className="table-title">{resp.title}</div>}
+                <div className="chat-cards">
+                  {resp.cards.map((c) => (
+                    <a key={c.tmdb_id} className="chat-card" href={`/movie/${c.tmdb_id}`}>
+                      <div className="chat-card-poster">
+                        {c.poster_url ? <img src={c.poster_url} alt={c.title} /> : <div className="poster-fallback">No Poster</div>}
                       </div>
 
-                      <div className="meta-row">
-                        <span className="badge">⭐ {c.rating.toFixed(1)}</span>
-                        <span className="muted">Votes: {c.votes.toLocaleString()}</span>
-                        <span className="muted">Source: {c.source}</span>
-                      </div>
-
-                      <div className="chat-card-overview">{c.overview}</div>
-
-                      {c.trailer_url && (
-                        <div className="trailer-link">
-                          ▶ Trailer available <span className="gold">(open)</span>
+                      <div className="chat-card-info">
+                        <div className="chat-card-title">
+                          {c.title} <span className="muted">({c.year})</span>
                         </div>
-                      )}
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </>
-          )}
 
+                        <div className="meta-row">
+                          <span className="badge">⭐ {c.rating.toFixed(1)}</span>
+                          <span className="muted">Votes: {c.votes.toLocaleString()}</span>
+                          <span className="muted">Source: {c.source}</span>
+                        </div>
 
-        </div>
+                        <div className="chat-card-overview">{c.overview}</div>
 
-      )}
-
-
+                        {c.trailer_url && (
+                          <div className="trailer-link">
+                            ▶ Trailer available <span className="gold">(open)</span>
+                          </div>
+                        )}
+                      </div>
+                    </a>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

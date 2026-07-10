@@ -1,0 +1,107 @@
+/* ==========================================================================
+   loader.css — shared FilmBot loader
+   Same palette as movieDetails.css: dark bg, gold accent.
+   ========================================================================== */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.fb-loader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 5, 10, 0.72);
+  backdrop-filter: blur(3px);
+  animation: fbOverlayIn 0.25s ease both;
+}
+
+@keyframes fbOverlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.fb-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* --- the reel: 8 gold sprocket dots orbiting a dark core --- */
+
+.fb-reel {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  animation: fbSpin 1.6s linear infinite;
+}
+
+.fb-loader--sm .fb-reel { width: 34px; height: 34px; }
+.fb-loader--lg .fb-reel { width: 96px; height: 96px; }
+
+.fb-reel-core {
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2a2410, #0e0c04);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+}
+
+.fb-reel-dot {
+  --n: 8;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12%;
+  height: 12%;
+  margin: -6% 0 0 -6%;
+  border-radius: 50%;
+  background: #d4af37;
+  transform: rotate(calc(var(--i) * (360deg / var(--n)))) translate(0, -170%);
+  opacity: 0.25;
+  animation: fbPulseDot 1.6s linear infinite;
+  animation-delay: calc(var(--i) * (1.6s / var(--n)) * -1);
+}
+
+@keyframes fbSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fbPulseDot {
+  0%   { opacity: 1; box-shadow: 0 0 8px rgba(212, 175, 55, 0.9); }
+  70%  { opacity: 0.25; box-shadow: none; }
+  100% { opacity: 0.25; box-shadow: none; }
+}
+
+.fb-loader-label {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.75);
+  animation: fbLabelPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes fbLabelPulse {
+  0%, 100% { opacity: 0.6; }
+  50%      { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fb-reel,
+  .fb-reel-dot,
+  .fb-loader-label,
+  .fb-loader-overlay {
+    animation: none !important;
+  }
+  .fb-reel-dot {
+    opacity: 0.9;
+  }
+}

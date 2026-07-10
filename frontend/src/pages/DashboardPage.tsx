@@ -11,6 +11,8 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+import Breadcrumb from "../components/Breadcrumb";
+import Loader from "../components/Loader";
 
 type Metrics = {
   system: {
@@ -87,89 +89,97 @@ export default function DashboardPage() {
 
   return (
     <div className="page dashboard-page">
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Dashboard", href: "/dashboard" },
+        ]}
+      />
       <div className="page-header">
         <h1>Dashboard</h1>
         <p>System + GPU metrics and charts for your film-bot machine.</p>
       </div>
 
       {!m ? (
-        <div className="card">Loading metrics...</div>
+        <Loader label="Loading metrics..." />
       ) : (
-        <div className="metrics-grid">
-          <div className="card">
-            <div className="card-title">System</div>
-            <div className="kv">
-              CPU: <b>{m.system.cpu_percent}%</b>
+        <>
+          <div className="metrics-grid">
+            <div className="card">
+              <div className="card-title">System</div>
+              <div className="kv">
+                CPU: <b>{m.system.cpu_percent}%</b>
+              </div>
+              <div className="kv">
+                RAM: <b>{m.system.ram_percent}%</b>
+              </div>
+              <div className="kv">
+                Disk: <b>{m.system.disk_percent}%</b>
+              </div>
             </div>
-            <div className="kv">
-              RAM: <b>{m.system.ram_percent}%</b>
-            </div>
-            <div className="kv">
-              Disk: <b>{m.system.disk_percent}%</b>
-            </div>
-          </div>
 
-          <div className="card">
-            <div className="card-title">GPU</div>
-            {m.gpu.available ? (
-              <>
-                <div className="kv">
-                  Util: <b>{m.gpu.gpu_util_percent}%</b>
-                </div>
-                {typeof m.gpu.temp_c === "number" && (
+            <div className="card">
+              <div className="card-title">GPU</div>
+              {m.gpu.available ? (
+                <>
                   <div className="kv">
-                    Temp: <b>{m.gpu.temp_c}°C</b>
+                    Util: <b>{m.gpu.gpu_util_percent}%</b>
                   </div>
-                )}
-                {typeof m.gpu.vram_used_mb === "number" &&
-                  typeof m.gpu.vram_total_mb === "number" && (
+                  {typeof m.gpu.temp_c === "number" && (
                     <div className="kv">
-                      VRAM:{" "}
-                      <b>
-                        {m.gpu.vram_used_mb}/{m.gpu.vram_total_mb} MB
-                      </b>
+                      Temp: <b>{m.gpu.temp_c}°C</b>
                     </div>
                   )}
-              </>
-            ) : (
-              <div className="muted">Not available: {m.gpu.reason}</div>
-            )}
-          </div>
+                  {typeof m.gpu.vram_used_mb === "number" &&
+                    typeof m.gpu.vram_total_mb === "number" && (
+                      <div className="kv">
+                        VRAM:{" "}
+                        <b>
+                          {m.gpu.vram_used_mb}/{m.gpu.vram_total_mb} MB
+                        </b>
+                      </div>
+                    )}
+                </>
+              ) : (
+                <div className="muted">Not available: {m.gpu.reason}</div>
+              )}
+            </div>
 
-          <div className="card">
-            <div className="card-title">Model</div>
-            <div className="kv">
-              <b>{m.model.model_name}</b>
+            <div className="card">
+              <div className="card-title">Model</div>
+              <div className="kv">
+                <b>{m.model.model_name}</b>
+              </div>
             </div>
           </div>
-        </div>
+
+          <div className="charts-grid">
+            <div className="card chart">
+              <div className="card-title">CPU vs GPU (Pie)</div>
+              <ResponsiveContainer width="100%" height={260}>
+                <PieChart>
+                  <Pie dataKey="value" data={pieData} outerRadius={90} label />
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            <div className="card chart">
+              <div className="card-title">Utilization Over Time (Line)</div>
+              <ResponsiveContainer width="100%" height={260}>
+                <LineChart data={history}>
+                  <XAxis dataKey="t" hide />
+                  <YAxis />
+                  <Tooltip />
+                  <Line type="monotone" dataKey="cpu" dot={false} />
+                  <Line type="monotone" dataKey="ram" dot={false} />
+                  <Line type="monotone" dataKey="gpu" dot={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </>
       )}
-
-      <div className="charts-grid">
-        <div className="card chart">
-          <div className="card-title">CPU vs GPU (Pie)</div>
-          <ResponsiveContainer width="100%" height={260}>
-            <PieChart>
-              <Pie dataKey="value" data={pieData} outerRadius={90} label />
-              <Tooltip />
-            </PieChart>
-          </ResponsiveContainer>
-        </div>
-
-        <div className="card chart">
-          <div className="card-title">Utilization Over Time (Line)</div>
-          <ResponsiveContainer width="100%" height={260}>
-            <LineChart data={history}>
-              <XAxis dataKey="t" hide />
-              <YAxis />
-              <Tooltip />
-              <Line type="monotone" dataKey="cpu" dot={false} />
-              <Line type="monotone" dataKey="ram" dot={false} />
-              <Line type="monotone" dataKey="gpu" dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { getJSON } from "../api/client";
-import "../styles/movieDetails.css";
+import Loader from "../components/Loader";
+import "../styles/Moviedetailsbyid.css";
+import Breadcrumb from "../components/Breadcrumb";
 
 type Person = {
   id: number;
@@ -67,7 +69,6 @@ export default function MovieDetailsByIdPage() {
       setErr(null);
       try {
         const res = await getJSON<MovieDetailsResp>(`/movie/${tmdbId}/details`);
-        // const res = await fetch(`http://localhost:8000/api/movie/${tmdbId}/details`)
         setData(res);
       } catch (e: any) {
         setErr(e?.message ?? "Failed to load movie");
@@ -79,12 +80,19 @@ export default function MovieDetailsByIdPage() {
 
   const movie = data?.movie;
 
-  if (loading) return <div className="page"><div className="card">Loading movie...</div></div>;
+  if (loading) return <Loader fullscreen label="Loading movie..." />;
   if (err) return <div className="page"><div className="error">{err}</div></div>;
   if (!movie) return <div className="page"><div className="empty">Movie not found.</div></div>;
 
   return (
     <div className="page movie-details-page">
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Movie Details", href: "/movie-details" },
+          { label: movie.title },
+        ]}
+      />
       <div
         className="hero"
         style={{
@@ -181,11 +189,23 @@ export default function MovieDetailsByIdPage() {
         <div className="section-title">Similar Movies</div>
         <div className="similar-grid">
           {movie.similar.length ? movie.similar.map((sm) => (
-            <a key={sm.tmdb_id} className="similar-card" href={`/movie/${sm.tmdb_id}`}>
-              {sm.poster_url ? <img src={sm.poster_url} alt={sm.title} /> : <div className="similar-fallback">No Poster</div>}
+            <Link
+              key={sm.tmdb_id}
+              to={`/movie/${sm.tmdb_id}`}
+              className="similar-card"
+            >
+              {sm.poster_url ? (
+                <img src={sm.poster_url} alt={sm.title} loading="lazy" />
+              ) : (
+                <div className="similar-fallback">No Poster</div>
+              )}
+
               <div className="similar-title">{sm.title}</div>
-              <div className="muted small">{sm.year} • ⭐ {sm.vote_average.toFixed(1)}</div>
-            </a>
+
+              <div className="muted small">
+                {sm.year} • ⭐ {sm.vote_average.toFixed(1)}
+              </div>
+            </Link>
           )) : <div className="muted">No similar movies found.</div>}
         </div>
       </div>

@@ -10,12 +10,18 @@ from app.routes.movie_details import router as movie_details_router
 from app.routes.metrics_stream import router as metrics_stream_router
 from app.routes.movie_by_id import router as movie_by_id_router
 from app.routes.admin_ingest import router as admin_ingest_router
+from app.services.vector_service import ensure_collection
 from dotenv import load_dotenv
 load_dotenv()
 
 
 
 app = FastAPI(title="Film Bot API", version="0.1.0")
+# Create Qdrant collection on startup
+@app.on_event("startup")
+async def startup_event():
+    ensure_collection()
+    print("✓ Qdrant collection 'movies' is ready")
 
 # Allow frontend dev server
 app.add_middleware(

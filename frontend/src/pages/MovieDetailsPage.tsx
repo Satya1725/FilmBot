@@ -2,7 +2,8 @@
 import { useState } from "react";
 import { postJSON } from "../api/client";
 import "../styles/movieDetails.css";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import Breadcrumb from "../components/Breadcrumb";
 
 type MovieDetailsResp = {
   found: boolean;
@@ -19,6 +20,7 @@ type MovieDetailsResp = {
 };
 
 export default function MovieDetailsPage() {
+  const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [data, setData] = useState<MovieDetailsResp | null>(null);
   const [loading, setLoading] = useState(false);
@@ -44,6 +46,13 @@ export default function MovieDetailsPage() {
 
   return (
     <div className="page movie-details-page">
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Movie Details" },
+        ]}
+      />
+
       <div className="page-header">
         <h1>Movie Details</h1>
         <p>Enter a movie name to get full details and poster.</p>
@@ -68,7 +77,6 @@ export default function MovieDetailsPage() {
       )}
 
       {data?.found && data.movie && (
-        <Link to={`/movie-details/${data.movie.tmdb_id}`} className="details-link">
         <div className="details-card">
           <div className="details-poster">
             {data.movie.poster_url ? (
@@ -92,9 +100,15 @@ export default function MovieDetailsPage() {
             <div className="details-overview">
               {data.movie.overview || "No overview available."}
             </div>
+
+            <button
+              className="primary-btn details-cta-btn button"
+              onClick={() => navigate(`/movie-details/${data.movie!.tmdb_id}`)}
+            >
+              View Full Details →
+            </button>
           </div>
         </div>
-        </Link>
       )}
     </div>
   );

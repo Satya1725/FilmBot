@@ -11,6 +11,17 @@
   border-radius: 12px;
   color: white;
 }
+.chat-page .chat-response-area {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+ 
+.chat-page .chat-response-area > .fb-loader {
+  margin: 32px auto;
+}
+ 
 
 .chat-box {
   margin-top: 16px;
