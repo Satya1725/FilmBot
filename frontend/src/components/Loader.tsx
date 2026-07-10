@@ -10,8 +10,8 @@ type LoaderProps = {
 };
 
 /**
- * FilmBot's shared loader — a spinning "reel" of gold sprocket dots with
- * a soft pulsing label underneath. Drop this into any page:
+ * FilmBot's shared loader — a clapping movie slate in gold + dark tones,
+ * with a soft pulsing label underneath. Drop this into any page:
  *
  *   if (loading) return <Loader fullscreen label="Loading movie..." />;
  *
@@ -20,19 +20,16 @@ type LoaderProps = {
  *   <Loader size="sm" />
  */
 export default function Loader({ fullscreen = false, label, size = "md" }: LoaderProps) {
-  const dots = Array.from({ length: 8 });
-
   const content = (
     <div className={`fb-loader fb-loader--${size}`} role="status" aria-live="polite">
-      <div className="fb-reel">
-        {dots.map((_, i) => (
-          <span
-            key={i}
-            className="fb-reel-dot"
-            style={{ ["--i" as string]: i }}
-          />
-        ))}
-        <div className="fb-reel-core" />
+      <div className="fb-clapper">
+        <div className="fb-clapper-arm">
+          <span className="fb-clapper-stripes" />
+        </div>
+        <div className="fb-clapper-body">
+          <span className="fb-clapper-stripes" />
+          <div className="fb-clapper-panel" />
+        </div>
       </div>
       {label && <div className="fb-loader-label">{label}</div>}
       <span className="sr-only">Loading</span>

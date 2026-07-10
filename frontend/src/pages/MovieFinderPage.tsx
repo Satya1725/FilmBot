@@ -3,6 +3,7 @@ import { useState } from "react";
 import { postJSON } from "../api/client";
 import "../styles/movieFinder.css";
 import Breadcrumb from "../components/Breadcrumb";
+import Loader from "../components/Loader";
 
 type Match = {
   tmdb_id: number;
@@ -80,6 +81,7 @@ export default function MovieFinderPage() {
 
         {err && <div className="error">{err}</div>}
       </form>
+      {loading && <Loader label="Searching movie..." />}
 
       {data?.matches?.length ? (
         <div className="results">

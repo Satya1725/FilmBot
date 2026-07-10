@@ -4,6 +4,7 @@ import { postJSON } from "../api/client";
 import "../styles/movieDetails.css";
 import { useNavigate } from "react-router-dom";
 import Breadcrumb from "../components/Breadcrumb";
+import Loader from "../components/Loader";
 
 type MovieDetailsResp = {
   found: boolean;
@@ -76,7 +77,9 @@ export default function MovieDetailsPage() {
         <div className="empty">No movie found. Try a different name.</div>
       )}
 
-      {data?.found && data.movie && (
+      {loading && <Loader label="Searching movie..." />}
+
+      {!loading && data?.found && data.movie && (
         <div className="details-card">
           <div className="details-poster">
             {data.movie.poster_url ? (
@@ -102,7 +105,7 @@ export default function MovieDetailsPage() {
             </div>
 
             <button
-              className="primary-btn details-cta-btn button"
+              className="primary-btn details-cta-btn"
               onClick={() => navigate(`/movie-details/${data.movie!.tmdb_id}`)}
             >
               View Full Details →
