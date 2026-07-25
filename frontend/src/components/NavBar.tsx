@@ -1,14 +1,14 @@
 import { Link, NavLink } from "react-router-dom";
 import "../styles/navbar.css";
 // import filmimg from "../assets/Film.png";
-import filmimg from "../assets/film-bot.svg";
+import filmimg from "../assets/film.svg";
 
 export default function NavBar() {
   return (
     <header className="navbar">
       <div className="navbar-inner">
         <Link to="/movie-details" className="logo">
-          <img src={filmimg} alt="FilmBot" className="logo-icon" />
+          <img src={filmimg} alt="Film Sense" className="logo-icon" />
         
         </Link>
 

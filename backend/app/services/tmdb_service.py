@@ -1,10 +1,12 @@
-import os
+import os, requests
 import asyncio
 import random
 import httpx
 from dotenv import load_dotenv
 
 load_dotenv()
+TMDB_API_KEY = os.getenv("TMDB_API_KEY")
+TMDB_BASE_URL = os.getenv("TMDB_BASE_URL", "https://api.themoviedb.org/3")
 
 TMDB_TOKEN = os.getenv("TMDB_TOKEN")
 if not TMDB_TOKEN:
@@ -90,3 +92,25 @@ async def movie_keywords(client: httpx.AsyncClient, movie_id: int):
 
 async def trending(client: httpx.AsyncClient, window: str = "week"):
     return await tmdb_get(client, f"/trending/movie/{window}")
+
+def search_tmdb(query: str, limit: int = 5) -> list[dict]:
+    """
+    Last-resort fallback: ask TMDB directly. Returns [] (never raises)
+    if no API key is configured, so callers can treat "no key set" the
+    same as "no results" instead of crashing the request.
+    """
+    if not TMDB_API_KEY:
+        return []
+ 
+    resp = requests.get(
+        f"{TMDB_BASE_URL}/search/movie",
+        params={
+            "api_key": TMDB_API_KEY,
+            "query": query,
+            "include_adult": "false",
+        },
+        timeout=5,
+    )
+    resp.raise_for_status()
+    data = resp.json()
+    return data.get("results", [])[:limit]
