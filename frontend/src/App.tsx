@@ -18,7 +18,7 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/movie-details" element={<MovieDetailsPage />} />
         <Route path="/movie-details/:tmdbId" element={<MovieDetailsByIdPage />} />
-
+        <Route path="/movie/:tmdbId" element={<MovieDetailsByIdPage />} />
       </Routes>
     </BrowserRouter>
   );

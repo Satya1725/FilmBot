@@ -263,8 +263,8 @@ async def chat(req: ChatRequest):
                 "• highest grosser of 2023"
             )
         }
-    
-        # ✅ Year-based movie list (TABLE) even without box office
+
+    # 1) Year-based movie list (TABLE) without box office
     year = extract_year(msg)
 
     if year and is_list_query(msg) and not is_boxoffice_query(msg):
@@ -304,10 +304,7 @@ async def chat(req: ChatRequest):
         finally:
             db.close()
 
-    
-    
-
-    # 1) Box office -> TABLE (keep your existing behavior)
+    # 2) Box office -> TABLE
     if is_boxoffice_query(msg):
         year = extract_year(msg)
         if not year:
@@ -329,7 +326,7 @@ async def chat(req: ChatRequest):
         finally:
             db.close()
 
-    # 2) Trailer -> CARDS (one card)
+    # 3) Trailer -> CARDS (one card with trailer)
     if is_trailer_query(msg):
         title = extract_trailer_title(msg)
         if not title:
@@ -348,7 +345,7 @@ async def chat(req: ChatRequest):
             "cards": [to_card(m, trailer_url=trailer)],
         }
 
-    # 3) Sci-fi in space -> CARDS
+    # 4) Sci-fi in space -> CARDS
     t = msg.lower()
     if ("sci-fi" in t or "scifi" in t or "science fiction" in t) and ("space" in t or "astronaut" in t or "planet" in t):
         gmap = await get_genre_map()
@@ -357,7 +354,7 @@ async def chat(req: ChatRequest):
 
         results = await discover_movies(genre_id=sci_id, keyword_id=kw_id)
         if not results:
-            return {"type": "text", "answer": "I couldn’t find sci-fi space movies right now. Try another phrasing."}
+            return {"type": "text", "answer": "I couldn't find sci-fi space movies right now. Try another phrasing."}
 
         return {
             "type": "cards",
@@ -365,7 +362,7 @@ async def chat(req: ChatRequest):
             "cards": [to_card(x) for x in results],
         }
 
-    # 4) Director movies -> CARDS (Rajamouli movies)
+    # 5) Director movies -> CARDS (Rajamouli movies)
     if looks_like_director_movies_query(msg):
         name = extract_person_name(msg)
         if len(name) >= 3:
@@ -383,11 +380,7 @@ async def chat(req: ChatRequest):
                         "cards": [to_card(x) for x in directed[:12]],
                     }
 
-    # 5) Default: movie search -> 1 card
-    m = await search_movie(msg)
-    if m:
-        return {"type": "cards", "title": "Top match", "cards": [to_card(m)]}
-    
+    # 6) Recommendation query -> RAG CARDS (MOVED BEFORE default search)
     if looks_like_reco_query(msg):
         rag = await rag_recommend_cards(msg, limit=8, enrich_tmdb=True)
         return {
@@ -398,16 +391,26 @@ async def chat(req: ChatRequest):
             "sources": rag["sources"],
         }
 
-    # fallback (or you can also use RAG here)
-    return {"type": "text", "answer": "Movie-related, but not supported yet."}
+    # 7) Default: movie search -> 1 card WITH TRAILER
+    m = await search_movie(msg)
+    if m:
+        trailer_url = None
+        try:
+            vids = await movie_videos(m["id"])
+            trailer_url = pick_trailer_url(vids)
+        except Exception:
+            pass
+        return {"type": "cards", "title": "Top match", "cards": [to_card(m, trailer_url=trailer_url)]}
 
+    # 8) Fallback
     return {
         "type": "text",
         "answer": (
-            "I understood it’s movie-related, but I couldn’t match it well.\n\n"
+            "I understood it's movie-related, but I couldn't find a match.\n\n"
             "Try:\n"
             "• '<movie> trailer'\n"
             "• '<director> movies'\n"
-            "• 'sci-fi movies in space'"
+            "• 'sci-fi movies in space'\n"
+            "• 'suggest a thriller movie'"
         )
     }

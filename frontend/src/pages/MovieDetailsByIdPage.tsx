@@ -80,6 +80,14 @@ export default function MovieDetailsByIdPage() {
 
   const movie = data?.movie;
 
+  if (loading) return (
+    <div className="page movie-details-page">
+      <div className="loading-page">
+        <div className="loading-spinner" />
+        <div className="loading-text">Loading movie details...</div>
+      </div>
+    </div>
+  );
   if (loading) return <Loader fullscreen label="Loading movie..." />;
   if (err) return <div className="page"><div className="error">{err}</div></div>;
   if (!movie) return <div className="page"><div className="empty">Movie not found.</div></div>;
@@ -111,7 +119,7 @@ export default function MovieDetailsByIdPage() {
               {movie.title} <span className="muted">({movie.year})</span>
             </div>
 
-            {movie.tagline && <div className="tagline">“{movie.tagline}”</div>}
+            {movie.tagline && <div className="tagline">"{movie.tagline}"</div>}
 
             <div className="meta-row">
               <span className="badge">⭐ {movie.vote_average.toFixed(1)}</span>
@@ -189,22 +197,10 @@ export default function MovieDetailsByIdPage() {
         <div className="section-title">Similar Movies</div>
         <div className="similar-grid">
           {movie.similar.length ? movie.similar.map((sm) => (
-            <Link
-              key={sm.tmdb_id}
-              to={`/movie/${sm.tmdb_id}`}
-              className="similar-card"
-            >
-              {sm.poster_url ? (
-                <img src={sm.poster_url} alt={sm.title} loading="lazy" />
-              ) : (
-                <div className="similar-fallback">No Poster</div>
-              )}
-
+            <Link key={sm.tmdb_id} className="similar-card" to={`/movie/${sm.tmdb_id}`}>
+              {sm.poster_url ? <img src={sm.poster_url} alt={sm.title} /> : <div className="similar-fallback">No Poster</div>}
               <div className="similar-title">{sm.title}</div>
-
-              <div className="muted small">
-                {sm.year} • ⭐ {sm.vote_average.toFixed(1)}
-              </div>
+              <div className="muted small">{sm.year} • ⭐ {sm.vote_average.toFixed(1)}</div>
             </Link>
           )) : <div className="muted">No similar movies found.</div>}
         </div>
