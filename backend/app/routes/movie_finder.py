@@ -34,7 +34,7 @@ def _serialize(m: Movie, score: Optional[float], reason: str, source: str) -> di
     return {
         "title": m.title,
         "year": m.release_year,
-        "summary": m.overview or "No summary available.",
+        "summary": m.overview or "No summary available yet.",
         "poster_url": (TMDB_IMAGE_BASE + m.poster_path) if m.poster_path else None,
         "score": score,
         "reason": reason,
@@ -65,7 +65,7 @@ def _vector_search(db, req: MovieFinderRequest) -> list[dict]:
 
         matches.append(_serialize(
             m, score,
-            "Matched via semantic search on your Genre+Character+Theme prompt.",
+            "Matches the genre, character, and theme you described.",
             "vector",
         ))
         if len(matches) >= 5:
@@ -102,7 +102,7 @@ def _keyword_db_search(db, req: MovieFinderRequest) -> list[dict]:
     rows = db.query(Movie).filter(or_(*conditions)).limit(5).all()
 
     return [
-        _serialize(m, None, "Matched via keyword search on title/overview/genre.", "db_keyword")
+        _serialize(m, None, "Matches keywords in the title, summary, or genre.", "db_keyword")
         for m in rows
     ]
 
@@ -186,13 +186,13 @@ def _tmdb_fallback_search(req: MovieFinderRequest) -> list[dict]:
             matches.append({
                 "title": r.get("title") or r.get("name"),
                 "year": (r.get("release_date") or "")[:4] or None,
-                "summary": r.get("overview") or "No summary available.",
+                "summary": r.get("overview") or "No summary available yet.",
                 "poster_url": (
                     TMDB_IMAGE_BASE + poster_path
                     if poster_path else None
                 ),
                 "score": r.get("vote_average"),
-                "reason": f"Matched via TMDB search for '{query}'.",
+                "reason": f"Found on TMDb for '{query}'.",
                 "source": "tmdb",
             })
 
