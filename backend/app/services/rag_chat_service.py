@@ -12,29 +12,22 @@ from app.services.tmdb_chat_service import search_movie, movie_videos, pick_trai
 def build_explanation(query: str, movies: list[dict[str, Any]]) -> str:
     q = query.strip()
     if not movies:
-        return "I couldn’t find a strong match in my film database. Try a different query."
+        return "Nothing in the library matched that well. Try describing the plot, mood, or genre differently."
 
-    # pull common signals
     top_titles = ", ".join([m["title"] for m in movies[:4]])
 
-    # super light heuristic
     if "space" in q.lower():
         return (
-            f"These match because they’re strongly associated with space settings and sci-fi themes. "
-            f"Top picks: {top_titles}."
+            f"Here are some space and sci-fi picks that fit what you're looking for, starting with {top_titles}."
         )
     if "director" in q.lower() or "movies" in q.lower():
         return (
-            f"These results match based on director/filmography signals and semantic similarity in plot + metadata. "
-            f"Top picks: {top_titles}."
+            f"Here are the closest matches for that filmmaker and style, including {top_titles}."
         )
     if "trailer" in q.lower():
-        return f"I found the best match for your trailer request: {movies[0]['title']}."
+        return f"Found a match for {movies[0]['title']}."
 
-    return (
-        f"I matched your query using semantic search over movie plots + metadata. "
-        f"Here are the closest matches: {top_titles}."
-    )
+    return f"Here are the closest matches based on plot and themes: {top_titles}."
 
 
 def extract_tmdb_ids_from_hits(hits: list[dict]) -> list[int]:
@@ -94,7 +87,7 @@ async def rag_recommend_cards(query: str, limit: int = 8, enrich_tmdb: bool = Tr
                     "tmdb_id": r.tmdb_id,
                     "title": r.title,
                     "year": r.release_year or 0,
-                    "overview": r.overview or "No description available.",
+                    "overview": r.overview or "No summary available yet.",
                     "poster_url": None,  # will be enriched if needed
                     "rating": r.vote_average or 0,
                     "votes": r.vote_count or 0,
@@ -107,7 +100,7 @@ async def rag_recommend_cards(query: str, limit: int = 8, enrich_tmdb: bool = Tr
                     "tmdb_id": tmdb_id,
                     "title": f"TMDb #{tmdb_id}",
                     "year": 0,
-                    "overview": "No description available.",
+                    "overview": "No summary available yet.",
                     "poster_url": None,
                     "rating": 0,
                     "votes": 0,

@@ -1,3 +1,8 @@
+from dotenv import load_dotenv
+
+load_dotenv()
+
+import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -10,18 +15,25 @@ from app.routes.movie_details import router as movie_details_router
 from app.routes.metrics_stream import router as metrics_stream_router
 from app.routes.movie_by_id import router as movie_by_id_router
 from app.routes.admin_ingest import router as admin_ingest_router
-from app.services.vector_service import ensure_collection
-from dotenv import load_dotenv
-load_dotenv()
+from app.services.vector_service import ensure_collection, QDRANT_URL
 
-
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Film Bot API", version="0.1.0")
-# Create Qdrant collection on startup
+
+
 @app.on_event("startup")
 async def startup_event():
-    ensure_collection()
-    print("✓ Qdrant collection 'movies' is ready")
+    try:
+        if ensure_collection():
+            print("Qdrant collection 'movies' is ready")
+    except Exception as exc:
+        logger.warning(
+            "Could not connect to Qdrant at %s (%s). Continuing without vector search.",
+            QDRANT_URL,
+            exc,
+        )
+
 
 # Allow frontend dev server
 app.add_middleware(
@@ -39,7 +51,7 @@ app.include_router(movies_router, prefix="/api", tags=["movies"])
 app.include_router(boxoffice_tools_router, prefix="/api", tags=["boxoffice-tools"])
 app.include_router(movie_details_router, prefix="/api", tags=["movie-details"])
 app.include_router(metrics_stream_router, prefix="/api", tags=["metrics-stream"])
-app.include_router(movie_by_id_router, prefix="/api", tags=["movie-details"])   
+app.include_router(movie_by_id_router, prefix="/api", tags=["movie-details"])
 app.include_router(admin_ingest_router, prefix="/api", tags=["admin"])
 
 

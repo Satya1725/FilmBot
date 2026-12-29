@@ -1,4 +1,4 @@
-import os, requests
+import os
 import asyncio
 import random
 import httpx
@@ -102,7 +102,7 @@ def search_tmdb(query: str, limit: int = 5) -> list[dict]:
     if not TMDB_API_KEY:
         return []
  
-    resp = requests.get(
+    resp = httpx.get(
         f"{TMDB_BASE_URL}/search/movie",
         params={
             "api_key": TMDB_API_KEY,

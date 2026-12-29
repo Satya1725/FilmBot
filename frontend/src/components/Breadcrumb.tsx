@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { Link, useLocation } from "react-router-dom";
-import "../styles/breadcrumb.css";
 
 export type Crumb = {
   label: string;
@@ -9,13 +8,7 @@ export type Crumb = {
 };
 
 type BreadcrumbProps = {
-  /**
-   * Pass explicit crumbs when the URL doesn't map cleanly to readable labels
-   * (e.g. a movie details page: [{label:"Home",href:"/"},{label:"Movie Details",href:"/movie-details"},{label:"Saaho"}]).
-   * If omitted, the trail is auto-built from the current path segments.
-   */
   items?: Crumb[];
-  /** Label for the very first (home) crumb when auto-building. Default: "Home". */
   homeLabel?: string;
 };
 
@@ -42,26 +35,36 @@ function useAutoCrumbs(homeLabel: string): Crumb[] {
 export default function Breadcrumb({ items, homeLabel = "Home" }: BreadcrumbProps) {
   const autoCrumbs = useAutoCrumbs(homeLabel);
   const crumbs = items && items.length ? items : autoCrumbs;
-  
 
   if (crumbs.length <= 1) return null;
 
   return (
-    <nav className="fb-breadcrumb" aria-label="Breadcrumb">
-      <ol>
+    <nav className="mb-4 animate-fade-in" aria-label="Breadcrumb">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-1.5 p-0">
         {crumbs.map((crumb, i) => {
           const isLast = i === crumbs.length - 1;
           return (
             <Fragment key={`${crumb.label}-${i}`}>
-              <li className={isLast ? "fb-crumb fb-crumb--current" : "fb-crumb"}>
+              <li
+                className={`flex max-w-[140px] items-center truncate text-[13.5px] font-medium sm:max-w-[240px] ${
+                  isLast ? "font-semibold text-white/90" : "text-white/55"
+                }`}
+              >
                 {crumb.href && !isLast ? (
-                  <Link to={crumb.href}>{crumb.label}</Link>
+                  <Link
+                    to={crumb.href}
+                    className="truncate border-b border-transparent text-white/55 no-underline transition-colors duration-200 hover:border-gold/50 hover:text-gold focus-visible:rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                  >
+                    {crumb.label}
+                  </Link>
                 ) : (
-                  <span aria-current={isLast ? "page" : undefined}>{crumb.label}</span>
+                  <span aria-current={isLast ? "page" : undefined} className="truncate">
+                    {crumb.label}
+                  </span>
                 )}
               </li>
               {!isLast && (
-                <li className="fb-crumb-sep" aria-hidden="true">
+                <li className="flex items-center text-white/25" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="14" height="14">
                     <path
                       d="M9 6l6 6-6 6"

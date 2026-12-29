@@ -51,10 +51,10 @@ def generate_with_llm(messages: List[Dict], context: str) -> str:
     """
     user_last = [m["content"] for m in messages if m["role"] == "user"][-1]
     return (
-        "🎬 Here’s what I found based on your question:\n\n"
-        f"**Your ask:** {user_last}\n\n"
-        f"**Relevant movies from my library:**\n{context}\n\n"
-        "Tell me what vibe you want (dark / fun / romantic / action-heavy) and I’ll narrow it down."
+        "Here is what turned up in the film library:\n\n"
+        f"Question: {user_last}\n\n"
+        f"Matching movies:\n{context}\n\n"
+        "Let me know the mood you want (dark, lighthearted, romantic, or action-heavy) to narrow this down."
     )
 
 def rag_answer(messages: List[Dict], max_results: int = 8):
